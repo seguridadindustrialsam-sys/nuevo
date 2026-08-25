@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capacitación Integral en Habilidades Blandas</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --accent-audio: #059669;
+            --accent-audio-hover: #047857;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --border: #e2e8f0;
+            --border-color: #e2e8f0;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text-main); padding: 30px 15px; user-select: none; line-height: 1.6; }
+        .container { max-width: 950px; margin: 0 auto; }
+        
+        /* Navegación y Pestañas */
+        .nav-tabs { display: flex; gap: 12px; margin-bottom: 25px; }
+        .tab-btn { 
+            padding: 14px 28px; border: none; background: #e2e8f0; 
+            color: var(--text-muted); font-weight: 700; cursor: pointer; 
+            border-radius: 12px; transition: all 0.2s ease; font-size: 0.95rem;
+        }
+        .tab-btn:hover { background: #cbd5e1; }
+        .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
+
+        /* Contenedor Principal */
+        .view { display: none; background: var(--card-bg); padding: 40px; border-radius: 20px; box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,0.8); }
+        .view.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Layout Grid con Gráficos */
+        .slide-grid {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 25px;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .slide-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Estilos de Ilustraciones SVG Integradas */
+        .graphic-card {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .graphic-card svg { width: 100%; height: auto; max-width: 200px; }
+        .graphic-caption { margin-top: 15px; font-size: 0.85rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Estilos de Contenido Educativo */
+        .slide-content h2 { color: var(--primary); font-size: 1.6rem; margin-bottom: 20px; font-weight: 800; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+        .slide-content h3 { color: #334155; margin: 20px 0 10px; font-size: 1.15rem; }
+        .slide-content p { color: var(--text-muted); font-size: 1.05rem; margin-bottom: 12px; }
+        .slide-content ul { margin-left: 20px; margin-top: 10px; color: var(--text-muted); }
+        .slide-content li { margin-bottom: 10px; font-size: 1rem; }
+        
+        .example-box {
+            background: #f8fafc; border-left: 4px solid var(--primary); 
+            padding: 15px 20px; margin-top: 20px; border-radius: 0 12px 12px 0;
+            font-style: italic; color: #334155;
+        }
+
+        /* Reproductor de Audio */
+        .tts-bar { 
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); 
+            border: 1px solid #a7f3d0; padding: 16px 24px; border-radius: 14px; 
+            margin-bottom: 25px; display: flex; align-items: center; justify-content: space-between; 
+            flex-wrap: wrap; gap: 15px;
+        }
+        .tts-info { display: flex; align-items: center; gap: 10px; color: #065f46; font-weight: 700; }
+        
+        .audio-controls-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .voice-select {
+            padding: 6px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.85rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Botones */
+        .btn { 
+            padding: 12px 22px; border: none; background: var(--primary); color: white; 
+            border-radius: 10px; cursor: pointer; font-weight: 700; transition: all 0.2s ease;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; box-shadow: none; }
+        
+        .controls { display: flex; justify-content: space-between; align-items: center; margin-top: 35px; padding-top: 20px; border-top: 1px solid var(--border); }
+        #slide-num { font-weight: 700; color: var(--text-muted); }
+
+        /* Tarjetas del Examen */
+        .question-card { margin-bottom: 25px; padding: 24px; border: 1px solid var(--border); border-radius: 14px; background: #ffffff; transition: all 0.2s ease; }
+        .question-card:hover { border-color: #cbd5e1; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .question-text { font-weight: 700; font-size: 1.05rem; color: var(--text-main); margin-bottom: 15px; }
+        
+        .option-label { 
+            display: flex; align-items: center; gap: 12px; margin: 10px 0; padding: 14px 18px; 
+            border: 1px solid var(--border); border-radius: 10px; cursor: pointer; background: #fff; 
+            transition: all 0.15s ease; color: var(--text-muted); font-weight: 500;
+        }
+        .option-label:hover { background: #f8fafc; border-color: var(--primary); color: var(--primary); }
+        .option-label input[type="radio"] { accent-color: var(--primary); width: 18px; height: 18px; }
+
+        /* Pantalla de Bloqueo / Trampas */
+        #cheater-screen { 
+            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; 
+            background: #0f172a; color: #f87171; z-index: 99999; text-align: center; 
+            padding-top: 25vh; backdrop-filter: blur(10px);
+        }
+        #cheater-screen h1 { font-size: 3.5rem; margin-bottom: 20px; font-weight: 900; }
+        #cheater-screen p { font-size: 1.2rem; color: #94a3b8; margin-bottom: 10px; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div id="cheater-screen">
+        <h1>⚠️ PRUEBA ANULADA ⚠️</h1>
+        <p>Has salido del modo seguro (cambio de pestaña, salir de pantalla completa o minimizar).</p>
+        <p>Tu examen ha sido cancelado automáticamente y registrado con calificación 0.</p>
+    </div>
+
+    <div class="container" id="main-app">
+        <div class="nav-tabs" id="tab-bar">
+            <button class="tab-btn active" onclick="switchTab('pres')">📚 Capacitación (12 Temas)</button>
+            <button class="tab-btn" onclick="startExamWithFullscreen()">📝 Examen Final (20 Preguntas)</button>
+        </div>
+
+        <div id="view-pres" class="view active">
+            <div class="tts-bar">
+                <div class="tts-info">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                    <span>Lectura de Alta Fidelidad</span>
+                </div>
+                
+                <div class="audio-controls-top">
+                    <select id="voice-select" class="voice-select" onchange="stopAudio()"></select>
+                    <button class="btn-icon" onclick="speakCurrentSlide()" title="Escuchar">▶</button>
+                    <button class="btn-icon" onclick="stopAudio()" title="Detener">⏹</button>
+                </div>
+            </div>
+            
+            <div id="slide-viewer"></div>
+            
+            <div class="controls">
+                <button id="btn-prev" class="btn" onclick="changeSlide(-1)">Anterior</button>
+                <span id="slide-num">1 / 12</span>
+                <button id="btn-next" class="btn" onclick="changeSlide(1)">Siguiente</button>
+            </div>
+        </div>
+
+        <div id="view-quiz" class="view">
+            <h2 style="color: var(--primary); margin-bottom: 10px; font-weight: 800;">Evaluación de Habilidades Blandas</h2>
+            <p style="color: var(--danger); margin-bottom: 25px; font-weight: 700; background: #fef2f2; padding: 12px 16px; border-radius: 8px; border: 1px solid #fee2e2;">
+                🛡️ Modo Seguro Activo: No cambies de pestaña ni abandones la pantalla completa durante la evaluación.
+            </p>
+            
+            <form id="quiz-form"></form>
+            
+            <button class="btn" style="width: 100%; margin-top: 25px; background: var(--success); padding: 16px; font-size: 1.1rem;" onclick="submitQuiz()">Enviar Evaluación</button>
+            
+            <div id="quiz-result" style="margin-top: 25px; display: none; padding: 25px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--border);">
+                <h3 id="result-title" style="margin-bottom: 10px; font-size: 1.4rem;"></h3>
+                <p id="result-desc" style="color: var(--text-muted); font-size: 1.05rem;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const appData = {
+            slides: [
+                {
+                    title: "1. Comunicación Asertiva en el Entorno Laboral",
+                    svg: `<svg viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="90" fill="#E0E7FF"/><path d="M60 90h80v50H60z" fill="#4F46E5" rx="8"/><path d="M80 70h40v20H80z" fill="#818CF8" rx="4"/><path d="M75 110h50m-50 15h30" stroke="#FFF" stroke-width="4" stroke-linecap="round"/><circle cx="140" cy="75" r="15" fill="#10B981"/><path d="M135 75l3 3 7-7" stroke="#FFF" stroke-width="3" stroke-linecap="round"/></svg>`,
+                    caption: "Mensajes Claros e Impacto Objetivo",
+                    text: "<p><b>¿Qué es?</b> Es la capacidad de expresar tus pensamientos, necesidades y límites con firmeza y claridad, respetando al mismo tiempo la posición de tu interlocutor.</p>" +
+                          "<h3>Guía Práctica paso a paso para Principiantes:</h3>" +
+                          "<ul>" +
+                          "<li><b>Paso 1: Describe el hecho de forma neutra.</b> Evita juicios de valor. Decir 'Llegaste tarde a la reunión' es objetivo; decir 'Eres un irresponsable' genera defensiva.</li>" +
+                          "<li><b>Paso 2: Explica el impacto.</b> Di exactamente cómo ese hecho afecta el flujo de trabajo: 'Eso nos restó 15 minutos para revisar el reporte'.</li>" +
+                          "<li><b>Paso 3: Realiza una propuesta concreta.</b> Ofrece una alternativa clara: 'Para la próxima ocasión, avísame si tendrás retrasos para reprogramar la agenda'.</li>" +
+                          "</ul>" +
+                          "<div class='example-box'><b>Ejemplo Real:</b><br>Si tu jefe te asigna trabajo fuera de tu horario habitual, responde: <i>'Entiendo la prioridad de este proyecto. Sin embargo, en este momento estoy concluyendo las entregas del día. Puedo iniciar con esto a primera hora de mañana o ajustar las prioridades actuales si urge enviarlo hoy.'</i></div>"
+                },
+                {
+                    title: "2. Escucha Activa: La Clave de la Comprensión",
+                    svg: `<svg viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="90" fill="#ECFDF5"/><path d="M70 110a30 30 0 0 1 60 0v20H70v-20z" fill="#10B981"/><circle cx="100" cy="75" r="25" fill="#059669"/><path d="M140 85a25 25 0 0 1 0 30m12-42a42 42 0 0 1 0 54" stroke="#047857" stroke-width="4" stroke-linecap="round"/></svg>`,
+                    caption: "Atención Plena y Validación",
+                    text: "<p><b>¿Qué es?</b> Oír es un proceso biológico, pero escuchar activamente es un esfuerzo enfocado en comprender el mensaje completo, la intención y la emoción de quien habla.</p>" +
+                          "<h3>Técnicas de Aplicación Diaria:</h3>" +
+                          "<ul>" +
+                          "<li><b>Evita la 'Escucha Defensiva':</b> No pienses en tu respuesta mientras el otro habla. Enfoca tu atención al 100% en sus palabras.</li>" +
+                          "<li><b>Parafraseo Verificador:</b> Repite el punto central para asegurarte de haber entendido correctamente.</li>" +
+                          "<li><b>Validación No Verbal:</b> Mantén contacto visual moderado y asiente para comunicar atención.</li>" +
+                          "</ul>" +
+                          "<div class='example-box'><b>Ejemplo Real:</b><br>Cuando un cliente interno te expone una queja compleja, responde: <i>'Para estar completamente seguro de que capté tu requerimiento: ¿lo que necesitas es que ajustemos el formato del reporte antes del viernes para la auditoría?'</i></div>"
+                },
+                {
+                    title: "3. Empatía Organizacional y Relacional",
+                    svg: `<svg viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="90" fill="#FEF2F2"/><path d="M100 140s-40-25-40-50a25 25 0 0 1 40-20 25 25 0 0 1 40 20c0 25-40 50-40 50z" fill="#EF4444"/><circle cx="70" cy="80" r="15" fill="#FCA5A5" opacity="0.6"/><circle cx="130" cy="80" r="15" fill="#FCA5A5" opacity="0.6"/></svg>`,
+                    caption: "Conexión y Comprensión Humana",
+                    text: "<p><b>¿Qué es?</b> La capacidad de ponerse en el lugar del otro para comprender sus emociones, presiones y motivaciones, facilitando un ambiente de apoyo mutuamente beneficioso.</p>" +
+                          "<h3>Pasos para Desarrollarla:</h3>" +
+                          "<ul>" +
+                          "<li><b>Indaga la causa raíz:</b> Cuando alguien responda de forma cortante o falle en una entrega, investiga el contexto antes de asumir desinterés.</li>" +
+                          "<li><b>Acepta perspectivas diversas:</b> Reconoce que la forma en que tú resuelves un problema no es la única vía válida.</li>" +
+                          "</ul>" +
+                          "<div class='example-box'><b>Ejemplo Real:</b><br>En lugar de recriminar a un compañero: <i>'Noté que el informe de hoy tuvo varias inconsistencias. Sé que estás con sobrecarga por el nuevo proyecto. ¿Hay algo en lo que pueda apoyarte para equilibrar la carga?'</i></div>"
+                },
+                {
+                    title: "4. Trabajo en Equipo y Colaboración",
+                    svg: `<svg viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="90" fill="#FEF3C7"/><circle cx="70" cy="90" r="20" fill="#D97706"/><circle cx="130" cy="90" r="20" fill="#D97706"/><circle cx="100" cy="70" r="22" fill="#F59E0B"/><path d="M50 140c0-15 10-25 25-25s25 10 25 25m0 0c0-15 10-25 25-25s25 10 25 25" stroke="#B45309" stroke-width="4" stroke-linecap="round"/></svg>`,
+                    caption: "Sinergia e Integración de Roles",
+                    text: "<p><b>¿Qué es?</b> Es la habilidad de integrar conocimientos, capacidades y esfuerzos de múltiples individuos para alcanzar un objetivo común eficiente.</p>" +
+                          "<h3>Pilares Operativos:</h3>" +
+                          "<ul>" +
+                          "<li><b>Claridad de Roles:</b> Cada integrante debe saber exactamente qué se espera de su trabajo y qué entregan los demás.</li>" +
+                          "<li><b>Reconocimiento Colectivo:</b> Dar el crédito público correspondiente a los aportes de los miembros del grupo.</li>" +
+                          "</ul>" +
+                          "<div class='example-box'><b>Ejemplo Real:</b><br>Durante una presentación directiva: <i>'El resultado de esta propuesta fue posible gracias al análisis exhaustivo de datos que realizó María y a las maquetas visuales creadas por Carlos.'</i></div>"
+                },
+                {
+                    title: "5. Gestión Eficiente del Tiempo y Priorización",
+                    svg: `<svg viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="90" fill="#F3E8FF"/><circle cx="100" cy="100" r="60" fill="#FFF" stroke="#7C3AED" stroke-width="6"/><path d="M100 60v40l25 25" stroke="#6D28D9" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="100" r="8" fill="#4C1D95"/></svg>`,
+                    caption: "Planificación Estratégica",
+                    text: "<p><b>¿Qué es?</b> La capacidad de administrar el tiempo disponible para maximizar la productividad personal y reducir el estrés laboral.</p>" +
+                          "<h3>La Matriz de Eisenhower:</h3>" +
+                          "<ul>" +
+                          "<li><b>Urgente e Importante:</b> Resolver inmediatamente (Ej. Una caída del sistema en producción).</li>" +
+                          "<li><b>Importante pero NO Urgente:</b> Planificar en la agenda (Ej. Capacitación, estrategia, mantenimiento).</li>" +
+                          "<li><b>Urgente pero NO Importante:</b> Delegar si es posible (Ej. Responder ciertos correos informativos).</li>" +
+                          "</ul>" +
+                          "<div class='example-box'><b>Ejemplo Real:</b><br>Al iniciar tu jornada laboral, tómate 10 minutos para listar tus tareas y clasificar al menos 2 tareas críticas no urgentes que prevendrán emergencias futuras.</div>"
+                },
+                {
+                    title: "6. Resolución de Conflictos",
+                    svg: `<svg viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="90" fill="#CCFBF1"/><path d="M60 120l30-40 30 20 40-40" stroke="#0D9488" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="160" cy="60" r="10" fill="#0F766E"/><path d="M60 140h80" stroke="#14B8A6" stroke-width="4" stroke-linecap="round"/></svg>`,
+                    caption: "Acuerdos Ganar-Ganar",
+                    text: "<p><b>¿Qué es?</b> El proceso metódico para abordar desacuerdos entre personas o departamentos, transformando la tensión en acuerdos constructivos.</p>" +
+                          "<h3>Estrategia Ganar-Ganar:</h3>" +
+                          "<ul>" +
+                          "<li><b>Separa el problema de la persona:</b> Ataca la falla del proceso, no el carácter de tus colaboradores.</li>" +
+                          "<li><b>Busca intereses subyacentes:</b> En lugar de discutir sobre posiciones ('Yo quiero esto'), indaga el motivo ('¿Para qué necesitas este resultado?').</li>" +
+                          "</ul>" +
+                          "<div class='example-box'><b>Ejemplo Real:</b><br>Ante un conflicto entre dos áreas: <i>'Entiendo que Contabilidad necesita las facturas los lunes y Ventas las procesa los martes. Busquemos un punto medio donde ambos flujos no se interrumpan.'</i></div>"
+                },
+                {
+                    title: "7. Inteligencia Emocional y Autocontrol",
+                    svg: `<svg viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="90" fill="#FCE7F3"/><path d="M100 50v100" stroke="#DB2777" stroke-width="4" stroke-dasharray="6 6"/><circle cx="100" cy="80" r="20" fill="#F472B6"/><circle cx="100" cy="130" r="15" fill="#E11D48"/><path d="M70 100h60" stroke="#BE185D" stroke-width="4" stroke-linecap="round"/></svg>`,
+                    caption: "Autorregulación bajo Presión",
+                    text: "<p><b>¿Qué es?</b> La capacidad de identificar, comprender y autorregular nuestras respuestas emocionales ante situaciones de alta presión.</p>" +
+                          "<h3>Técnica del Semáforo Emocional:</h3>" +
+                          "<ul>" +
+                          "<li><b>Rojo (Alto):</b> Sientes frustración o ira. Detén cualquier respuesta verbal o escrita.</li>" +
+                          "<li><b>Amarillo (Pausa):</b> Respira profundamente durante 10 segundos y analiza las consecuencias de tu reacción.</li>" +
+                          "<li><b>Verde (Acción):</b> Responde con un planteamiento profesional y enfocado en soluciones.</li>" +
+                          "</ul>" +
+                          "<div class='example-box'><b>Ejemplo Real:</b><br>Si recibes un correo agresivo de un cliente, no respondas inmediatamente. Redacta un borrador neutro, déjalo reposar 15 minutos, revísalo y envíalo con calma.</div>"
+                },
+                {
+                    title: "8. Adaptabilidad y Flexibilidad Laboral",
+                    svg: `<svg viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="90" fill="#E0F2FE"/><path d="M60 100a40 40 0 0 1 70-25l10-10m-80 70a40 40 0 0 1-70-25l-10 10" stroke="#0284C7" stroke-width="6" stroke-linecap="round"/><path d="M140 65h-25v25m-70 45h25v-25" stroke="#0284C7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+                    caption: "Gestión Fluida del Cambio",
+                    text: "<p><b>¿Qué es?</b> La aptitud para ajustarse con rapidez y buena disposición a nuevas condiciones, herramientas, procesos o reestructuraciones.</p>" +
+                          "<h3>Cómo Practicarla:</h3>" +
+                          "<ul>" +
+                          "<li><b>Mantén la Mente Abierta:</b> Acepta que los procesos antiguos pueden ser reemplazados por métodos más eficientes.</li>" +
+                          "<li><b>Fórmate Continuamente:</b> Aprende las nuevas herramientas tecnológicas que implemente tu empresa sin poner resistencia inicial.</li>" +
+                          "</ul>" +
+                          "<div class='example-box'><b>Ejemplo Real:</b><br>Ante la implementación de un nuevo software: <i>'Aunque el sistema anterior me era familiar, dedicaré 30 minutos al día a practicar en esta nueva plataforma para adaptarme rápido.'</i></div>"
+                },
+                {
+                    title: "9. Pensamiento Crítico y Análisis de Problemas",
+                    svg: `<svg viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="90" fill="#F1F5F9"/><path d="M70 70h60v60H70z" fill="#64748B" rx="8"/><circle cx="130" cy="130" r="25" fill="#3B82F6"/><path d="M120 130l5 5 10-10" stroke="#FFF" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="90" r="8" fill="#94A3B8"/></svg>`,
+                    caption: "Análisis Objetivo y Causa Raíz",
+                    text: "<p><b>¿Qué es?</b> La habilidad de cuestionar la información de forma objetiva, evaluar la evidencia disponible y tomar decisiones informadas.</p>" +
+                          "<h3>Técnica de los 5 '¿Por qué?':</h3>" +
+                          "<ul>" +
+                          "<li>Pregunta '¿Por qué ocurrió el problema?' sucesivamente hasta llegar a la causa raíz operativa del fallo.</li>" +
+                          "<li>No te conformes con explicaciones superficiales o suposiciones no verificadas.</li>" +
+                          "</ul>" +
+                          "<div class='example-box'><b>Ejemplo Real:</b><br>Ante una caída de ventas, en lugar de asumir que 'el mercado está mal', analiza los métricos de conversión, feedback de clientes e informes de la competencia antes de actuar.</div>"
+                },
+                {
+                    title: "10. Liderazgo e Influencia Positiva",
+                    svg: `<svg viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="90" fill="#EEF2FF"/><path d="M100 40l20 40 40 10-30 30 10 40-40-20-40 20 10-40-30-30 40-10z" fill="#6366F1"/><circle cx="100" cy="100" r="15" fill="#4338CA"/></svg>`,
+                    caption: "Guía por el Ejemplo",
+                    text: "<p><b>¿Qué es?</b> La capacidad de guiar, inspirar y acompañar a otros para alcanzar metas comunes, independientemente de si tienes un puesto de jefatura o no.</p>" +
+                          "<h3>Acciones Clave:</h3>" +
+                          "<ul>" +
+                          "<li><b>Liderar con el Ejemplo:</b> Mantén estándares altos de puntualidad, ética y profesionalismo en tu trabajo diario.</li>" +
+                          "<li><b>Facilitar el Éxito Ajenos:</b> Ayuda a remover obstáculos operativos para tus compañeros.</li>" +
+                          "</ul>" +
+                          "<div class='example-box'><b>Ejemplo Real:</b><br>Proponer una iniciativa interna: <i>'He notado que perdemos tiempo en este proceso. Diseñé una plantilla de apoyo que puede ahorrarnos 2 horas semanales a todos.'</i></div>"
+                },
+                {
+                    title: "11. Negociación y Persuasión Ética",
+                    svg: `<svg viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="90" fill="#ECFDF5"/><path d="M60 110l30-20 20 20 30-30" stroke="#059669" stroke-width="6" stroke-linecap="round"/><path d="M50 130h100v10H50z" fill="#10B981"/><circle cx="140" cy="80" r="12" fill="#047857"/></svg>`,
+                    caption: "Valor Mutuo y Consecución",
+                    text: "<p><b>¿Qué es?</b> El arte de alcanzar acuerdos sostenibles identificando los puntos en común y presentando propuestas convincentes que beneficien a todas las partes.</p>" +
+                          "<h3>Preparación para Negociar:</h3>" +
+                          "<ul>" +
+                          "<li><b>Define tu Límite:</b> Ten claro hasta dónde puedes ceder antes de iniciar la reunión.</li>" +
+                          "<li><b>Escucha las Necesidades del Otro:</b> Presenta tus propuestas alineándolas con los objetivos de la otra persona.</li>" +
+                          "</ul>" +
+                          "<div class='example-box'><b>Ejemplo Real:</b><br>Para solicitar recursos adicionales: <i>'Si invertimos en esta herramienta de automatización, reduciremos los errores de facturación un 40%, lo que liberará tiempo para concretar más ventas.'</i></div>"
+                },
+                {
+                    title: "12. Resiliencia y Tolerancia a la Frustración",
+                    svg: `<svg viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="90" fill="#FFF7ED"/><path d="M60 140c20-40 60-40 80 0" stroke="#EA580C" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="70" r="25" fill="#F97316"/><path d="M90 70l10 10 15-15" stroke="#FFF" stroke-width="4" stroke-linecap="round"/></svg>`,
+                    caption: "Crecimiento ante Contratiempos",
+                    text: "<p><b>¿Qué es?</b> La capacidad de recuperarse frente a los contratiempos, errores o fracasos laborales, utilizando las fallas como insumo para el aprendizaje continuo.</p>" +
+                          "<h3>Mentalidad de Crecimiento:</h3>" +
+                          "<ul>" +
+                          "<li><b>Reencuadre de Errores:</b> Un error no es un fracaso personal; es datos sobre lo que no funciona.</li>" +
+                          "<li><b>Análisis Post-Mortem:</b> Revisa objetivamente lo sucedido y documenta los aprendizajes clave para futuros proyectos.</li>" +
+                          "</ul>" +
+                          "<div class='example-box'><b>Ejemplo Real:</b><br>Tras perder una licitación importante: <i>'Revisemos los comentarios de la evaluación para identificar qué puntos debemos reforzar en la propuesta del siguiente trimestre.'</i></div>"
+                }
+            ],
+            questions: [
+                { id: "q1", text: "1. ¿Cuál es el primer paso recomendado para dar retroalimentación asertiva?", options: ["Calificar la personalidad de la persona.", "Describir el hecho objetivo sin emitir juicios de valor.", "Exigir una disculpa inmediata."], correct: 1 },
+                { id: "q2", text: "2. La escucha activa implica principalmente:", options: ["Formular tu respuesta mentalmente mientras la otra persona habla.", "Prestar atención plena y validar la información mediante el parafraseo.", "Tomar notas sin mirar a la persona interlocutora."], correct: 1 },
+                { id: "q3", text: "3. ¿Qué caracteriza a una actitud empática en el entorno laboral?", options: ["Justificar todas las faltas sin importar el impacto.", "Indagar las causas subyacentes de un problema antes de emitir un juicio.", "Asumir las responsabilidades de todos los compañeros."], correct: 1 },
+                { id: "q4", text: "4. En el trabajo en equipo, la claridad de roles sirve para:", options: ["Asegurar que cada miembro sepa qué se espera de su trabajo.", "Evitar comunicarse con las demás áreas.", "Competir por quién termina primero."], correct: 0 },
+                { id: "q5", text: "5. Según la matriz de Eisenhower, las tareas 'Importantes pero NO Urgentes' deben:", options: ["Delegarse a practicantes.", "Planificarse en la agenda para prevenir futuras crisis.", "Ignorarse hasta que se vuelvan urgentes."], correct: 1 },
+                { id: "q6", text: "6. Al resolver un conflicto, el principio 'separar a la persona del problema' significa:", options: ["Ignorar a la persona involucrada durante el debate.", "Enfocar la discusión en corregir la falla operativa y no en atacar el carácter.", "Asignar un culpable para cerrar el caso."], correct: 1 },
+                { id: "q7", text: "7. ¿Qué acción corresponde a una buena autorregulación emocional?", options: ["Responder de inmediato a los correos que te causan molestia.", "Pausar y evaluar objetivamente las consecuencias antes de responder.", "Expresar la frustración alzando la voz."], correct: 1 },
+                { id: "q8", text: "8. Demostrar adaptabilidad ante un cambio organizacional se observa en:", options: ["Cuestionar de forma destructiva las nuevas políticas.", "Aprender proactivamente los nuevos métodos y herramientas implementados.", "Continuar usando sistemas antiguos de forma oculta."], correct: 1 },
+                { id: "q9", text: "9. La técnica de los 5 '¿Por qué?' en pensamiento crítico sirve para:", options: ["Buscar cinco personas responsables de una falla.", "Llegar a la causa raíz de un problema mediante la indagación sistemática.", "Justificar decisiones basadas en la intuición."], correct: 1 },
+                { id: "q10", text: "10. Un líder que ejerce influencia positiva se caracteriza por:", options: ["Usar únicamente la autoridad del puesto para ordenar.", "Guiar con el ejemplo y facilitar herramientas de trabajo a su equipo.", "Asignar tareas complejas sin ofrecer seguimiento."], correct: 1 },
+                { id: "q11", text: "11. En una negociación persuasiva y ética, el objetivo principal es:", options: ["Obtener la mayor ventaja sin importar la relación a largo plazo.", "Alcanzar acuerdos beneficio mutuo alineados con las necesidades compartidas.", "Imponer los términos propios al inicio de la reunión."], correct: 1 },
+                { id: "q12", text: "12. La resiliencia ante un resultado negativo se manifiesta al:", options: ["Abandonar el proyecto para evitar más pérdidas.", "Analizar objetivamente lo ocurrido para aplicar mejoras en el futuro.", "Buscar excusas externas para justificar la falla."], correct: 1 },
+                { id: "q13", text: "13. Si tu carga de trabajo excede tus capacidades, la respuesta asertiva es:", options: ["Aceptar todo en silencio aunque colapses.", "Explicar tu carga actual a tu líder y negociar la priorización de entregas.", "Rechazar las tareas molesto sin dar explicaciones."], correct: 1 },
+                { id: "q14", text: "14. ¿Cuál de las siguientes es una barrera para la escucha activa?", options: ["El parafraseo de confirmación.", "La interrupción constante para dar opiniones personales.", "Mantener contacto visual moderado."], correct: 1 },
+                { id: "q15", text: "15. ¿Qué hacer si detectas que un compañero de equipo está saturado de trabajo?", options: ["Ignorarlo para no entrometerte.", "Ofrecerle apoyo en tareas concretas si tienes disponibilidad.", "Criticar su falta de organización."], correct: 1 },
+                { id: "q16", text: "16. La priorización efectiva del tiempo ayuda principalmente a:", options: ["Trabajar más horas sin descansar.", "Reducir el estrés y enfocarse en actividades de verdadero valor.", "Delegar todas las responsabilidades cotidianas."], correct: 1 },
+                { id: "q17", text: "17. Un indicador de baja inteligencia emocional en una reunión es:", options: ["Pedir aclaraciones con respeto.", "Reaccionar a la defensiva o interrumpir con enojo ante críticas constructivas.", "Tomar notas en silencio para analizar después."], correct: 1 },
+                { id: "q18", text: "18. El pensamiento crítico exige evaluar la información basándose en:", options: ["Suposiciones y opiniones personales.", "Evidencia objetiva y datos comprobables.", "La jerarquía de quien dice la información."], correct: 1 },
+                { id: "q19", text: "19. Para persuadir efectivamente a un directivo se debe presentar la idea en función de:", options: ["Tus deseos personales.", "El beneficio organizacional y los resultados tangibles que aportará.", "Los fallos de los otros departamentos."], correct: 1 },
+                { id: "q20", text: "20. La tolerancia a la frustración permite a un profesional:", options: ["Persistir en sus metas y mantener la compostura frente a dificultades.", "Evitar asumir proyectos desafiantes.", "Repetir el mismo error sin modificar su estrategia."], correct: 0 }
+            ]
+        };
+
+        let currentSlide = 0;
+        let isExamActive = false;
+        let synth = window.speechSynthesis;
+        let voicesList = [];
+
+        function loadVoices() {
+            voicesList = synth.getVoices().filter(v => v.lang.startsWith('es'));
+            const select = document.getElementById('voice-select');
+            select.innerHTML = '';
+
+            if (voicesList.length === 0) {
+                select.innerHTML = '<option value="">Voz Estándar</option>';
+                return;
+            }
+
+            voicesList.sort((a, b) => {
+                const aQuality = (a.name.includes('Natural') || a.name.includes('Neural') || a.name.includes('Google')) ? 1 : 0;
+                const bQuality = (b.name.includes('Natural') || b.name.includes('Neural') || b.name.includes('Google')) ? 1 : 0;
+                return bQuality - aQuality;
+            });
+
+            voicesList.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                const isHumanLike = voice.name.includes('Natural') || voice.name.includes('Neural') || voice.name.includes('Google') || voice.name.includes('Online');
+                option.textContent = `${voice.name.replace(/Microsoft|Google|Apple/g, '').trim()} ${isHumanLike ? '✨ (Natural)' : ''}`;
+                select.appendChild(option);
+            });
+        }
+
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function renderSlide(index) {
+            stopAudio();
+            const slide = appData.slides[index];
+            document.getElementById('slide-viewer').innerHTML = `
+                <div class="slide-grid">
+                    <div class="slide-content">
+                        <h2>${slide.title}</h2>
+                        <div>${slide.text}</div>
+                    </div>
+                    <div class="graphic-card">
+                        ${slide.svg}
+                        <div class="graphic-caption">${slide.caption}</div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('slide-num').textContent = `${index + 1} / ${appData.slides.length}`;
+            document.getElementById('btn-prev').disabled = index === 0;
+            document.getElementById('btn-next').disabled = index === appData.slides.length - 1;
+        }
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            renderSlide(currentSlide);
+        }
+
+        function switchTab(tab) {
+            if (isExamActive) return;
+            stopAudio();
+            
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+
+            if (tab === 'pres') {
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+                document.getElementById('view-pres').classList.add('active');
+            } else {
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                document.getElementById('view-quiz').classList.add('active');
+            }
+        }
+
+        function speakCurrentSlide() {
+            stopAudio();
+            
+            const tempDiv = document.createElement("div");
+            tempDiv.innerHTML = appData.slides[currentSlide].text;
+            
+            let rawText = appData.slides[currentSlide].title + ". " + (tempDiv.textContent || tempDiv.innerText || "");
+            
+            rawText = rawText
+                .replace(/:\s*/g, '... ')
+                .replace(/;\s*/g, ', ')
+                .replace(/¿/g, '')
+                .replace(/\?/g, '? ');
+
+            const sentences = rawText.match(/[^.!?]+[.!?]+/g) || [rawText];
+
+            const select = document.getElementById('voice-select');
+            const selectedVoice = voicesList[select.value] || voicesList[0];
+
+            sentences.forEach((sentence, idx) => {
+                const utterance = new SpeechSynthesisUtterance(sentence.trim());
+                
+                if (selectedVoice) {
+                    utterance.voice = selectedVoice;
+                    utterance.lang = selectedVoice.lang;
+                } else {
+                    utterance.lang = 'es-ES';
+                }
+
+                utterance.rate = idx === 0 ? 0.90 : 0.94;
+                utterance.pitch = idx === 0 ? 1.02 : 0.98;
+
+                synth.speak(utterance);
+            });
+        }
+
+        function stopAudio() {
+            if (synth.speaking || synth.pending) {
+                synth.cancel();
+            }
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-form');
+            container.innerHTML = appData.questions.map((q) => `
+                <div class="question-card">
+                    <div class="question-text">${q.text}</div>
+                    ${q.options.map((opt, optIdx) => `
+                        <label class="option-label">
+                            <input type="radio" name="${q.id}" value="${optIdx}"> ${opt}
+                        </label>
+                    `).join('')}
+                </div>
+            `).join('');
+        }
+
+        function startExamWithFullscreen() {
+            switchTab('quiz');
+            isExamActive = true;
+            document.getElementById('tab-bar').style.display = 'none';
+
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) { elem.requestFullscreen(); }
+            else if (elem.webkitRequestFullscreen) { elem.webkitRequestFullscreen(); }
+
+            window.addEventListener('blur', triggerCheater);
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) triggerCheater();
+            });
+            document.addEventListener('fullscreenchange', () => {
+                if (!document.fullscreenElement && isExamActive) triggerCheater();
+            });
+        }
+
+        function triggerCheater() {
+            if (!isExamActive) return;
+            document.getElementById('cheater-screen').style.display = 'block';
+            document.getElementById('main-app').style.display = 'none';
+            isExamActive = false;
+            stopAudio();
+        }
+
+        function submitQuiz() {
+            if (!isExamActive) return;
+            
+            let score = 0;
+            appData.questions.forEach(q => {
+                const selected = document.querySelector(`input[name="${q.id}"]:checked`);
+                if (selected && parseInt(selected.value) === q.correct) {
+                    score++;
+                }
+            });
+
+            isExamActive = false;
+            if (document.exitFullscreen) { document.exitFullscreen(); }
+
+            document.getElementById('quiz-form').style.display = 'none';
+            document.querySelector('#view-quiz .btn').style.display = 'none';
+
+            const resultDiv = document.getElementById('quiz-result');
+            resultDiv.style.display = 'block';
+            
+            if (score >= 16) {
+                document.getElementById('result-title').textContent = `🎉 ¡Excelente Trabajo! (${score}/20)`;
+                document.getElementById('result-title').style.color = 'var(--success)';
+                document.getElementById('result-desc').textContent = "Has demostrado un dominio completo de las 12 habilidades blandas evaluadas.";
+            } else if (score >= 12) {
+                document.getElementById('result-title').textContent = `👍 Aprobado (${score}/20)`;
+                document.getElementById('result-title').style.color = 'var(--primary)';
+                document.getElementById('result-desc').textContent = "Has superado el mínimo requerido. Te recomendamos repasar los temas con menor puntaje.";
+            } else {
+                document.getElementById('result-title').textContent = `📚 Requiere Repaso (${score}/20)`;
+                document.getElementById('result-title').style.color = 'var(--danger)';
+                document.getElementById('result-desc').textContent = "No alcanzaste la puntuación mínima. Revisa de nuevo los módulos teóricos e inténtalo otra vez.";
+            }
+        }
+
+        renderSlide(0);
+        renderQuiz();
+        setTimeout(loadVoices, 500);
+
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('view-pres').classList.contains('active')) {
+                if (e.key === 'ArrowRight' && currentSlide < appData.slides.length - 1) changeSlide(1);
+                if (e.key === 'ArrowLeft' && currentSlide > 0) changeSlide(-1);
+            }
+        });
+    </script>
+</body>
+</html>
